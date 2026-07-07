@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>杭州市户外爬山路线平台</title>
+    <meta name="description" content="发现杭州最美爬山路线，探索西湖群山、天目山、千岛湖等户外徒步圣地">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="switchTab('all'); return false;">
+                <span class="logo-icon">⛰️</span>
+                <span>杭州户外爬山</span>
+            </a>
+            <div class="nav-search">
+                <input type="text" id="searchInput" placeholder="搜索路线名称或区域..." autocomplete="off">
+                <button class="search-btn" onclick="handleSearch()">🔍</button>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-btn" onclick="switchTab('favorites')">
+                    <span>❤️</span>
+                    <span class="nav-label">收藏</span>
+                    <span class="badge" id="favCount">0</span>
+                </button>
+                <button class="nav-btn" onclick="switchTab('compare')">
+                    <span>PK</span>
+                    <span class="nav-label">对比</span>
+                    <span class="badge" id="compareCount">0</span>
+                </button>
+                <button class="nav-btn login-btn" onclick="toggleLogin()">
+                    <span>👤</span>
+                    <span class="nav-label" id="loginLabel">登录</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="main-container">
+        <!-- Hero 区域 -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>发现杭州最美爬山路线</h1>
+                <p>从西湖群山到天目山巅，从千岛湖岸到安吉竹海，探索杭城最经典的户外徒步路线</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="statRoutes">0</div>
+                        <div class="stat-label">精选路线</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="statElevation">0</div>
+                        <div class="stat-label">累计爬升(m)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="statRegions">0</div>
+                        <div class="stat-label">覆盖区域</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="statLevels">0</div>
+                        <div class="stat-label">难度等级</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 标签导航 -->
+        <section class="tabs-section">
+            <div class="tabs" id="tabsNav">
+                <button class="tab-btn active" data-tab="all" onclick="switchTab('all')">全部路线</button>
+                <button class="tab-btn" data-tab="seasonal" onclick="switchTab('seasonal')">当季推荐 🍃</button>
+                <button class="tab-btn" data-tab="recommend" onclick="switchTab('recommend')">智能推荐</button>
+                <button class="tab-btn" data-tab="favorites" onclick="switchTab('favorites')">我的收藏</button>
+                <button class="tab-btn" data-tab="checked" onclick="switchTab('checked')">我已打卡 ✅</button>
+            </div>
+        </section>
+
+        <!-- 智能推荐面板 -->
+        <section class="recommend-panel" id="recommendPanel" style="display: none;">
+            <h3>选择适合你的条件（可选一个或多个），点击按钮获取推荐</h3>
+            <div class="recommend-groups">
+                <div class="recommend-group">
+                    <label>所在区域</label>
+                    <div class="recommend-options" id="recRegions"></div>
+                </div>
+                <div class="recommend-group">
+                    <label>体能水平</label>
+                    <div class="recommend-options" id="recLevels"></div>
+                </div>
+                <div class="recommend-group">
+                    <label>期望距离</label>
+                    <div class="recommend-options" id="recDistances"></div>
+                </div>
+                <div class="recommend-group">
+                    <label>爬山偏好</label>
+                    <div class="recommend-options" id="recPreferences"></div>
+                </div>
+                <div class="recommend-group">
+                    <label>适合人群</label>
+                    <div class="recommend-options" id="recAudiences"></div>
+                </div>
+            </div>
+            <button class="recommend-submit" onclick="generateRecommendations()">为我推荐路线</button>
+        </section>
+
+        <!-- 筛选与排序 -->
+        <section class="filter-bar" id="filterBar">
+            <div class="filter-group">
+                <label>区域</label>
+                <select id="filterRegion" onchange="applyFilters()">
+                    <option value="">全部区域</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>难度</label>
+                <div class="filter-options" id="filterDifficulty">
+                    <button class="filter-btn active" data-value="" onclick="setDifficulty('')">全部</button>
+                    <button class="filter-btn" data-value="1" onclick="setDifficulty('1')">入门</button>
+                    <button class="filter-btn" data-value="2" onclick="setDifficulty('2')">初级</button>
+                    <button class="filter-btn" data-value="3" onclick="setDifficulty('3')">中级</button>
+                    <button class="filter-btn" data-value="4" onclick="setDifficulty('4')">进阶</button>
+                    <button class="filter-btn" data-value="5" onclick="setDifficulty('5')">挑战</button>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>距离</label>
+                <div class="filter-options" id="filterDistance">
+                    <button class="filter-btn active" data-value="" onclick="setDistance('')">全部</button>
+                    <button class="filter-btn" data-value="short" onclick="setDistance('short')">5km内</button>
+                    <button class="filter-btn" data-value="medium" onclick="setDistance('medium')">5-10km</button>
+                    <button class="filter-btn" data-value="long" onclick="setDistance('long')">10km+</button>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>爬升</label>
+                <div class="filter-options" id="filterElevation">
+                    <button class="filter-btn active" data-value="" onclick="setElevation('')">全部</button>
+                    <button class="filter-btn" data-value="low" onclick="setElevation('low')">300m内</button>
+                    <button class="filter-btn" data-value="medium" onclick="setElevation('medium')">300-600m</button>
+                    <button class="filter-btn" data-value="high" onclick="setElevation('high')">600m+</button>
+                </div>
+            </div>
+            <div class="filter-group sort-group">
+                <label>排序</label>
+                <select id="sortBy" onchange="applyFilters()">
+                    <option value="rating">评分最高</option>
+                    <option value="distance-asc">距离最短</option>
+                    <option value="distance-desc">距离最长</option>
+                    <option value="difficulty-asc">难度最低</option>
+                    <option value="difficulty-desc">难度最高</option>
+                    <option value="elevation-desc">爬升最高</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- 结果统计 -->
+        <section class="results-header">
+            <div class="results-count">
+                共 <strong id="resultCount">0</strong> 条路线
+                <span id="activeFilters"></span>
+            </div>
+            <button class="clear-filter" id="clearFilters" onclick="clearAllFilters()" style="display: none;">清除筛选</button>
+        </section>
+
+        <!-- 路线网格 -->
+        <section class="routes-grid" id="routesGrid"></section>
+
+        <!-- 空状态 -->
+        <section class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">🍃</div>
+            <h3>没有找到符合条件的路线</h3>
+            <p>试试调整筛选条件，或浏览全部路线</p>
+            <button class="btn-primary" onclick="clearAllFilters()">查看全部路线</button>
+        </section>
+    </main>
+
+    <!-- 详情弹窗 -->
+    <div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeDetailModal()">×</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 对比弹窗 -->
+    <div class="modal-overlay" id="compareModal" onclick="closeModal(event)">
+        <div class="modal-content compare-modal" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeCompareModal()">×</button>
+            <div class="modal-body" id="compareBody"></div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>杭州市户外爬山路线平台 | 数据仅供户外参考，爬山请注意安全</p>
+            <p>© 2026 Hangzhou Hiking Routes</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
